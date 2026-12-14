@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from receipt_parser import ReceiptError, filter_failed, parse_receipt, summarize
+from receipt_parser import ReceiptError, as_int, filter_failed, parse_receipt, summarize
 
 
 def sample(**overrides):
@@ -41,6 +41,14 @@ class ParseReceiptTest(unittest.TestCase):
     def test_non_list_logs_rejected(self):
         with self.assertRaises(ReceiptError):
             parse_receipt(sample(logs="nope"))
+
+    def test_uppercase_prefix_is_accepted(self):
+        self.assertEqual(as_int("0X1F", "status"), 31)
+        self.assertEqual(parse_receipt(sample(gasUsed="0X5208")).gas_used, 21000)
+
+    def test_boolean_quantity_rejected(self):
+        with self.assertRaises(ReceiptError):
+            parse_receipt(sample(status=True))
 
 
 class SummaryTest(unittest.TestCase):
